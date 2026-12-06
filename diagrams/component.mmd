@@ -1,0 +1,96 @@
+flowchart TB
+    ACTL(["Бібліотекар / Адміністратор"]):::actor
+    ACTR(["Читач"]):::actor
+
+    subgraph SYS["МЕЖА СИСТЕМИ: Library Information System"]
+        WEB["Web UI<br/>LoanUI, каталог, мої видачі"]:::comp
+
+        ILA(("ILoanApi")):::iface
+        ICA(("ICatalogApi")):::iface
+        IRA(("IReaderApi")):::iface
+        IAA(("IAuthApi")):::iface
+
+        API["Library REST API<br/>контролери, перевірка ролей"]:::comp
+
+        ILS(("ILoanService")):::iface
+        ICS(("ICatalogService")):::iface
+        IRS(("IReaderService")):::iface
+        IAS(("IAuthService")):::iface
+        IAL(("IAuditLog")):::iface
+        IPO(("IPolicyProvider")):::iface
+
+        LSV["LoanService"]:::comp
+        CSV["CatalogService"]:::comp
+        RSV["ReaderService"]:::comp
+        ASV["AuthService"]:::comp
+        AUD["AuditLogService"]:::comp
+        POL["LoanPolicy<br/>конфігурація"]:::comp
+
+        IRR(("IReaderRepository")):::iface
+        ICR(("ICatalogRepository")):::iface
+        ILR(("ILoanRepository")):::iface
+        ISR(("IStaffRepository")):::iface
+        IAR(("IAuditRepository")):::iface
+
+        RREP["ReaderRepository"]:::comp
+        CREP["CatalogRepository"]:::comp
+        LREP["LoanRepository"]:::comp
+        SREP["StaffRepository<br/>немає сутності в ER"]:::gap
+        AREP["AuditRepository<br/>немає сутності в ER"]:::gap
+
+        IHL(("IHealth")):::iface
+        ISQL(("ISql")):::iface
+        DB[("PostgreSQL 14+<br/>READER, BOOK, BOOK_COPY, LOAN,<br/>AUTHOR, PUBLISHER, CATEGORY")]:::db
+    end
+
+    EXTM["Monitoring<br/>зовнішня система"]:::ext
+    IBK(("IBackupTarget")):::iface
+    EXTB["Backup Storage<br/>зовнішня система"]:::ext
+
+    ACTL --> WEB
+    ACTR --> WEB
+
+    WEB -.-> ILA & ICA & IRA & IAA
+    ILA --- API
+    ICA --- API
+    IRA --- API
+    IAA --- API
+    IHL --- API
+    EXTM -.-> IHL
+
+    API -.-> ILS & ICS & IRS & IAS
+    ILS --- LSV
+    ICS --- CSV
+    IRS --- RSV
+    IAS --- ASV
+    IAL --- AUD
+    IPO --- POL
+
+    LSV -.-> IPO & IAL & IRR & ICR & ILR
+    CSV -.-> ICR
+    RSV -.-> IRR
+    ASV -.-> ISR & IAL
+    AUD -.-> IAR
+
+    IRR --- RREP
+    ICR --- CREP
+    ILR --- LREP
+    ISR --- SREP
+    IAR --- AREP
+
+    RREP -.-> ISQL
+    CREP -.-> ISQL
+    LREP -.-> ISQL
+    SREP -.-> ISQL
+    AREP -.-> ISQL
+    ISQL --- DB
+
+    DB -.-> IBK
+    IBK --- EXTB
+
+    classDef comp fill:#e8f0fe,stroke:#3b5ea6,color:#111
+    classDef iface fill:#ffffff,stroke:#333,color:#111
+    classDef gap fill:#fff1f1,stroke:#c0392b,stroke-dasharray:5 3,color:#111
+    classDef ext fill:#eeeeee,stroke:#777,color:#111
+    classDef db fill:#fff7e0,stroke:#b8860b,color:#111
+    classDef actor fill:#ffffff,stroke:#555,color:#111
